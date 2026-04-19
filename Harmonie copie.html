@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Harmonie - Vie de Jésus (3D Biblique)</title>
+   
+   <style>
+
+.map-card {
+    text-align: center;
+    padding: 10px;
+    overflow: hidden; /* Empêche l'image de dépasser de la carte */
+}
+
+.map-img {
+    display: block;
+    width: 100% !important; /* Le !important force l'iPhone à obéir */
+    height: auto !important; /* Garde les bonnes proportions */
+    border-radius: 12px;
+    margin: 10px auto 0 auto;
+}
+.map-container {
+    width: 100%;
+    overflow: hidden; 
+}
+
+/* Effet au clic/toucher pour mieux voir les détails */
+.map-img:active {
+    transform: scale(1.1); /* Zoom léger de 10% quand on reste appuyé */
+}
+
+
+
+        :root {
+            /* Palette de couleurs Terre/Biblique */
+            --bg-overlay: rgba(235, 242, 250, 0.9); /* Bleu très pâle (glace) */
+            --card-bg: #ffffff;
+            --primary: #007aff; /* Bleu iOS classique pour les titres */
+            --text: #1c1c1e;
+            --subtext: #507b9d; /* Bleu-gris pour les détails */
+            /* Couleurs Évangiles (un peu plus mates pour le thème) */
+            --mt: #4a90e2; --mc: #43a047; --lc: #d35400; --jn: #8e44ad;
+            /* Profondeur */
+            --shadow-3d: 0 12px 24px rgba(0,0,0,0.15), 0 5px 10px rgba(0,0,0,0.1);
+            --inner-light: inset 0 1px 0 rgba(255,255,255,1);
+        }
+
+        body { 
+            font-family: "Verdana", serif; /* Police plus classique/biblique */
+            background: url('https://images.unsplash.com/photo-1505051508008-923feaf90180?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0; 
+            padding-bottom: 100px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Superposition pour l'effet vieux papier sur toute la page */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-overlay);
+            z-index: -1;
+        }
+
+        header {
+            background: rgba(255, 255, 245, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #dcd1bd;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        header h1 { 
+            margin: 0; 
+            font-size: 1.4rem; 
+            font-weight: 800; 
+            color: #4a3728;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .container { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 40px 0 20px 8px;
+            color: #5d4037;
+            border-bottom: 2px solid #8e6e53;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        /* Carte 3D Style "Premium" */
+        .card {
+            background: linear-gradient(145deg, #ffffff, #fdfbf7);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-3d);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: transform 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 5px;
+            background: linear-gradient(90deg, transparent, rgba(142, 110, 83, 0.1), transparent);
+        }
+
+        .card:active { transform: scale(0.98); }
+
+        .date-badge {
+    display: inline-block;
+    /* Un vert bleuté élégant */
+    background: #008080; 
+    color: white;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    /* Ombre assortie (0, 128, 128 correspond au code RGB du vert bleuté) */
+    box-shadow: 0 4px 8px rgba(0, 128, 128, 0.3);
+        }
+
+        .lieu { 
+    display: block;
+    font-size: 0.75rem; 
+    /* Un bleu royal élégant */
+    color: #007aff; 
+    font-weight: 700; 
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    /* Optionnel : un léger espacement des lettres pour le style */
+    letter-spacing: 0.5px;
+        }
+
+        .desc { font-size: 1rem; color: #3e2723; margin-bottom: 18px; line-height: 1.4; }
+
+        /* Accordéons */
+        .bible-entry { 
+            margin-top: 10px; 
+            border-radius: 12px; 
+            border: 1px solid #e0d7c6;
+            background: rgba(255,255,255,0.5);
+        }
+        
+        .bible-entry summary {
+            padding: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            color: #5d4037;
+        }
+
+        .bible-content {
+            padding: 15px;
+            font-size: 0.95rem;
+            background: #fff;
+            border-top: 1px solid #e0d7c6;
+            color: #4e342e;
+            line-height: 1.6;
+        }
+
+        /* Indicateurs Évangiles */
+        .mt { border-left: 6px solid var(--mt); }
+        .mc { border-left: 6px solid var(--mc); }
+        .lc { border-left: 6px solid var(--lc); }
+        .jn { border-left: 6px solid var(--jn); }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 75px;
+            background: rgba(255, 253, 245, 0.9);
+            backdrop-filter: blur(15px);
+            border-top: 1px solid #dcd1bd;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            text-decoration: none;
+            color: var(--subtext);
+            font-size: 0.7rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-weight: 700;
+        }
+
+        .nav-item.active { color: var(--primary); }
+
+
+.search-container {
+    position: sticky;
+    top: 70px; /* Ajuste selon la taille de ton header */
+    z-index: 2000;
+    background: white;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+#searchInput {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid #007aff;
+    font-size: 16px; /* Important : 16px minimum pour éviter le zoom auto sur iPhone */
+    outline: none;
+}
+
+mark {
+    background-color: #ffcf33; /* Un beau jaune doré */
+    color: black;
+    padding: 0 2px;
+    border-radius: 3px;
+}
+
+    </style>
+</head>
+<body>
+
+<header>
+
+
+    <h1>Harmonie des Évangiles</h1>
+    <p>Chronologie de la Vie de Jésus</p>
+</header>
+
+
+<div class="search-container">
+    <input type="text" id="searchInput" placeholder="Rechercher (ex: vin, Cana, Jean...)" oninput="filtrerEtSurligner()">
+</div>
+
+
+<div class="container">
+    
+    <h2 id="naissance" class="section-title">I. Naissance et jeunesse</h2>
+
+  
+
+    <div class="card">
+        <span class="date-badge">2 av. n. è.</span>
+        <span class="lieu">Région montagneuse de Judée.</span>
+        <p class="desc">Naissance de Jean le Baptiseur ; appelé Jean ; Zacharie prophétise ; Jean vivra dans le désert.</p>
+        <details class="bible-entry lc"><summary>Luc 1:57-80</summary><div class="bible-content">57  Le moment où Élisabeth devait accoucher arriva, et elle eut un fils. 58  Ses voisins et les membres de sa famille apprirent que Jéhovah avait été très miséricordieux envers elle, et ils se réjouirent avec elle. 59  Le huitième jour, ils vinrent pour circoncire l’enfant, et ils allaient l’appeler Zacharie, comme son père. 60  Mais sa mère dit : « Non ! Il s’appellera Jean. » 61  Ils lui répondirent : « Mais il n’y a personne dans ta famille qui porte ce nom. » 62  Alors ils demandèrent à son père par signes comment il voulait qu’on l’appelle. 63  Il demanda une tablette et écrivit : « Son nom est Jean. » Ils furent tous très étonnés. 64  À l’instant même, il retrouva la parole. Et il se mit à parler et à louer Dieu. 65  Alors tous ceux qui habitaient dans leur voisinage furent saisis de crainte. Et on parla de ces choses dans toute la région montagneuse de Judée. 66  Tous ceux qui en entendirent parler y réfléchirent. Ils se demandaient : « Que deviendra donc cet enfant ? » Car Jéhovah était vraiment avec lui.
+67  Et Zacharie, son père, fut rempli d’esprit saint et prophétisa : 68  « Que Jéhovah, le Dieu d’Israël, soit loué, parce qu’il s’est occupé de son peuple et l’a délivré. 69  Et il nous a donné un puissant sauveur, de la famille de son serviteur David, 70  comme il l’a dit par l’intermédiaire de ses saints prophètes des temps anciens. 71  Ce sauveur doit nous sauver de nos ennemis et de tous ceux qui nous haïssent. 72  Ainsi, Dieu nous témoignera la miséricorde qu’il a promise à nos ancêtres et il se souviendra de sa sainte alliance, 73  c’est-à-dire du serment qu’il a fait à notre ancêtre Abraham 74  de nous permettre, après que nous aurions été délivrés de nos ennemis, de lui offrir sans crainte un service sacré 75  avec fidélité et justice tous les jours de notre vie. 76  Mais toi, petit enfant, tu seras appelé prophète du Très-Haut, car tu marcheras devant Jéhovah pour préparer son chemin, 77  pour faire savoir à son peuple qu’il va les sauver en pardonnant leurs péchés, 78  en raison de sa tendre compassion. Cette compassion qui nous visitera d’en haut sera comme une aube 79  qui éclairera ceux qui sont assis dans les ténèbres et dans l’ombre de la mort, et qui dirigera nos pieds sur le chemin de la paix. »
+80  L’enfant grandit et acquit une grande force de caractère. Puis il vécut dans le désert jusqu’au jour où il se fit connaître aux habitants d’Israël.
+</div></details>
+    </div>
+
+
+    <div class="card">
+        <span class="date-badge">29, Automne.</span>
+        <span class="lieu">Cana en Galilée ; Capharnaüm.</span>
+        <p class="desc">Premier miracle : à un mariage, change l’eau en vin ; se rend à Capharnaüm.</p>
+        <details class="bible-entry jn"><summary>Jean 2:1-12</summary><div class="bible-content">1 Et le troisième jour, il y eut un grand repas de mariage à Cana en Galilée, et la mère de Jésus était là. 2  Jésus et ses disciples furent, eux aussi, invités au repas de mariage.
+3  Le vin étant venu à manquer, la mère de Jésus lui dit : « Ils n’ont plus de vin. » 4  Mais Jésus lui dit : « Femme, en quoi cela nous regarde-t-il, toi et moi ? Mon heure n’est pas encore venue. » 5  Sa mère dit à ceux qui servaient : « Faites tout ce qu’il vous dira. » 6  Or il y avait six jarres en pierre posées là, comme l’exigeaient les règles de purification des Juifs, chacune pouvant contenir deux ou trois mesures. 7  Jésus leur dit : « Remplissez d’eau ces jarres. » Ils les remplirent donc à ras bord. 8  Puis il leur dit : « Maintenant puisez un peu du contenu et portez-le à l’organisateur du repas. » Alors ils le lui portèrent. 9  L’organisateur du repas goûta l’eau qui venait d’être changée en vin. Il ne savait pas d’où venait ce vin, mais les serviteurs qui avaient puisé l’eau le savaient. Alors l’organisateur du repas appela le marié 10  et lui dit : « N’importe qui d’autre sert d’abord l’excellent vin, puis quand les gens sont ivres, le vin de qualité inférieure. Toi, tu as réservé l’excellent vin jusqu’à maintenant. » 11  Jésus fit cela à Cana en Galilée : ce fut le commencement de ses miracles, et il manifesta sa gloire ; et ses disciples mirent leur foi en lui.
+12  Après cela, lui, sa mère, ses frères et ses disciples descendirent à Capharnaüm, mais ils n’y restèrent que quelques jours.</div></details>
+    </div>
+
+
+    <div class="card">
+        <span class="date-badge">30, Pâque.</span>
+        <span class="lieu">Jérusalem.</span>
+        <p class="desc">Jésus purifie le Temple.</p>
+        <details class="bible-entry jn"><summary>Jean 2:13-25</summary><div class="bible-content">13 Or la Pâque des Juifs était proche, et Jésus monta à Jérusalem. 14  Dans le Temple, il trouva des marchands qui vendaient des bovins et des moutons et des colombes, ainsi que des changeurs d’argent sur leurs sièges. 15  Alors, après avoir fait un fouet avec des cordes, il les chassa tous hors du Temple avec leurs moutons et leurs bovins, et il jeta par terre les pièces de monnaie des changeurs et renversa leurs tables. 16  Et il dit à ceux qui vendaient les colombes : « Enlevez ces choses d’ici ! Arrêtez de faire de la maison de mon Père une maison de commerce ! » 17  Ses disciples se rappelèrent qu’il est écrit : « Le zèle pour ta maison brûlera en moi. »
+18  Alors les Juifs lui dirent : « Quel miracle as-tu à nous montrer, pour que tu te permettes de faire ces choses ? » 19  Jésus leur répondit : « Démolissez ce temple, et en 3 jours je le relèverai. » 20  Les Juifs dirent alors : « Ce temple a été bâti en 46 ans, et toi, tu le relèverais en 3 jours ? » 21  Mais le temple dont il parlait, c’était son corps. 22  Quand donc il fut ressuscité, ses disciples se rappelèrent qu’il disait souvent cela, et ils crurent les Écritures et ce que Jésus avait dit.
+23  Cependant, alors qu’il était à Jérusalem pendant la fête de la Pâque, beaucoup mirent leur foi en lui quand ils virent les miracles qu’il accomplissait. 24  Mais Jésus n’avait pas confiance en eux, parce qu’il les connaissait tous 25  et qu’il n’avait pas besoin que quelqu’un lui explique quoi que ce soit au sujet des hommes, car il savait ce qui était dans l’homme.</div></details>
+    </div>
+
+
+    <div class="card">
+        <span class="date-badge">30, Pâque.</span>
+        <span class="lieu">Tibériade ; Judée.</span>
+        <p class="desc">Jean est emprisonné ; Jésus part pour la Galilée.</p>
+        <details class="bible-entry mt"><summary>Mat. 4:12</summary><div class="bible-content">12 Quand Jésus apprit que Jean avait été arrêté, il se retira en Galilée.</div></details>
+         <details class="bible-entry mt"><summary>Mat. 14:3-5</summary><div class="bible-content">3 Hérode avait fait arrêter Jean, et l’avait fait enchaîner et mettre en prison à cause d’Hérodiade, la femme de son frère Philippe. 4  Car Jean lui disait : « Tu n’as pas le droit de l’avoir pour femme. » 5  Cependant, tout en voulant le tuer, il avait peur du peuple, qui considérait Jean comme un prophète.
+</div></details>
+        <details class="bible-entry mc"><summary>Marc 6:17-20</summary><div class="bible-content">17 Hérode lui-même avait fait arrêter Jean et l’avait fait enchaîner en prison à cause d’Hérodiade, la femme de son frère Philippe. Car Hérode s’était marié avec elle 18  et Jean lui disait : « Tu n’as pas le droit d’avoir la femme de ton frère. » 19  Hérodiade lui en voulait et cherchait à le tuer. Mais elle ne le pouvait pas, 20  car Hérode avait peur de Jean — il savait que c’était un homme juste et saint — et il le protégeait. Chaque fois qu’il l’écoutait, il ne savait vraiment pas quoi faire. Pourtant il continuait à l’écouter avec plaisir.</div></details>
+        <details class="bible-entry lc"><summary>Luc 3:19-20</summary><div class="bible-content">19 Mais il fit des reproches à Hérode, qui gouvernait la Galilée, au sujet d’Hérodiade, la femme de son frère, et au sujet de toutes les mauvaises actions qu’il avait commises. 20  Alors à toutes ces mauvaises actions, Hérode ajouta encore celle-ci : il enferma Jean en prison.</div></details>
+        <details class="bible-entry jn"><summary>Jean 4:1-3</summary><div class="bible-content">1 Quand le Seigneur se rendit compte que les pharisiens avaient appris qu’il faisait et baptisait plus de disciples que Jean — 2  même si ce n’était pas Jésus lui-même qui baptisait, mais ses disciples —, 3  il quitta la Judée et partit de nouveau pour la Galilée.</div></details>
+    </div>
+    
+    
+
+
+     <div class="card">
+        <span class="date-badge">31, Pâque</span>
+        <span class="lieu">Naïn.</span>
+        <p class="desc">Jésus ressuscite le fils d’une veuve.</p>
+        <details class="bible-entry lc"><summary>Luc 7:11-17</summary><div class="bible-content">11  Peu après, il se rendit dans une ville appelée Naïn. Ses disciples et une grande foule l’accompagnaient. 12  Quand il arriva près de la porte de la ville, eh bien, on portait dehors un mort, le fils unique d’une veuve. Une foule considérable sortait de la ville avec elle. 13  En la voyant, le Seigneur fut ému de pitié pour elle et lui dit : « Ne pleure plus. » 14  Puis il s’avança, toucha la civière, et les porteurs s’arrêtèrent. Et il dit : « Jeune homme, je te le dis : Lève-toi ! » 15  Le mort se redressa et commença à parler. Et Jésus le donna à sa mère. 16  Alors tous furent saisis de crainte et se mirent à rendre gloire à Dieu en disant : « Un grand prophète est apparu parmi nous » et « Dieu s’est occupé de son peuple ». 17  Et on parlait de plus en plus de lui dans la région et dans toute la Judée.</div></details>
+    </div>
+
+
+   
+
+    <div class="card">
+        <span class="date-badge">32, après la Pâque</span>
+        <span class="lieu">Probablement Capharnaüm.</span>
+        <p class="desc">Dénonce les traditions humaines.</p>
+
+        <details class="bible-entry mt"><summary>Mat. 15:1-20</summary><div class="bible-content">1 Des pharisiens et des scribes vinrent alors de Jérusalem pour voir Jésus. Ils lui demandèrent : 2  « Pourquoi tes disciples transgressent-ils la tradition de nos ancêtres ? Par exemple, ils ne se lavent pas les mains avant de prendre un repas. »
+3  Il leur répondit : « Et vous, pourquoi, à cause de votre tradition, ne respectez-vous pas les commandements de Dieu ? 4  Par exemple, Dieu a dit : “Honore ton père et ta mère” et “Celui qui injurie son père ou sa mère sera mis à mort”. 5  Mais vous, vous dites : “Quand quelqu’un dit à son père ou à sa mère : ‘Tout ce que j’ai et qui pourrait t’être utile, j’ai déjà promis de le donner à Dieu’, 6  il n’est pas du tout obligé d’honorer son père.” Ainsi, à cause de votre tradition, vous avez annulé la parole de Dieu. 7  Hypocrites ! Isaïe avait raison quand il a prophétisé à votre sujet : 8  “Ce peuple m’honore des lèvres, mais son cœur est très éloigné de moi. 9  Ils continuent à me rendre un culte, mais cela ne sert à rien parce qu’ils enseignent pour doctrines des commandements d’hommes.” » 10  Puis il appela la foule et dit : « Écoutez et comprenez bien : 11  ce n’est pas ce qui entre dans sa bouche qui rend un homme impur, mais c’est ce qui sort de sa bouche. »
+12  Alors les disciples vinrent lui dire : « Tu sais, les pharisiens ont trébuché en entendant ce que tu as dit. » 13  Il leur répondit : « Toute plante que mon Père céleste n’a pas plantée sera déracinée. 14  Laissez-les. Ce sont des guides aveugles. Et si un aveugle guide un aveugle, ils tomberont tous les deux dans un trou. » 15  Puis Pierre lui dit : « Explique-nous l’exemple que tu as donné. » 16  Jésus répondit : « Êtes-vous encore, vous aussi, sans intelligence ? 17  Ne savez-vous pas que tout ce qui entre dans la bouche passe dans l’estomac, puis est éliminé ? 18  Cependant, ce qui sort par la bouche vient du cœur, et c’est cela qui rend un homme impur. 19  Par exemple, c’est du cœur que viennent les raisonnements mauvais : les meurtres, les adultères, les actes sexuels immoraux, les vols, les faux témoignages et les blasphèmes. 20  Ce sont ces choses-là qui rendent un homme impur. Mais manger sans s’être lavé les mains ne rend pas un homme impur. »
+</div></details>
+        <details class="bible-entry mc"><summary>Marc 7:1-23</summary><div class="bible-content">1 Des pharisiens et quelques scribes qui étaient venus de Jérusalem se rassemblèrent autour de lui. 2  Ils virent certains de ses disciples manger avec des mains impures, c’est-à-dire non lavées. 3  (Les pharisiens et tous les Juifs ne mangent pas sans s’être lavé les mains jusqu’au coude, pour suivre de près la tradition de leurs ancêtres. 4  Et quand ils reviennent du marché, ils ne mangent pas sans s’être lavés. Il y a beaucoup d’autres traditions qu’ils ont reçues et qu’ils suivent de près, comme le baptême des coupes, des cruches et des récipients en cuivre.) 5  Donc, ces pharisiens et ces scribes lui demandèrent : « Pourquoi tes disciples ne suivent-ils pas la tradition de nos ancêtres ? Pourquoi mangent-ils avec des mains impures ? » 6  Il leur répondit : « Hypocrites, Isaïe avait raison quand il a prophétisé à votre sujet, comme c’est écrit : “Ce peuple m’honore des lèvres, mais son cœur est très éloigné de moi. 7  Ils continuent à me rendre un culte, mais cela ne sert à rien parce qu’ils enseignent pour doctrines des commandements d’hommes.” 8  Vous abandonnez le commandement de Dieu et vous suivez de près la tradition des hommes. »
+9  Il ajouta : « Vous mettez habilement de côté le commandement de Dieu pour suivre votre tradition. 10  Par exemple, Moïse a dit : “Honore ton père et ta mère” et “Celui qui injurie son père ou sa mère sera mis à mort”. 11  Mais vous, vous dites : “Un homme peut dire à son père ou à sa mère : ‘Tout ce que j’ai et qui pourrait t’être utile est corban (c’est-à-dire une offrande promise à Dieu).’” 12  Ainsi, vous ne le laissez plus rien faire pour son père ou sa mère. 13  De cette façon, vous annulez la parole de Dieu à cause de votre tradition, que vous transmettez aux autres. Et vous faites beaucoup de choses de ce genre. » 14  Puis il appela de nouveau la foule et dit : « Écoutez-moi, vous tous, et comprenez bien mes paroles. 15  Un homme n’est pas rendu impur par ce qui entre en lui. Ce sont les choses qui sortent de l’homme qui le rendent impur. » 16  ——
+17  Quand il fut entré dans une maison, loin de la foule, ses disciples l’interrogèrent à propos de cet exemple. 18  Il leur répondit : « Êtes-vous donc, vous aussi, sans intelligence ? Ne comprenez-vous pas que rien de ce qui vient de l’extérieur et qui entre dans l’homme ne le rend impur, 19  puisque cela ne va pas dans son cœur, mais dans son estomac, puis est éliminé ? » Il indiquait ainsi que tous les aliments sont purs. 20  Il ajouta : « C’est ce qui sort d’un homme qui le rend impur. 21  Car c’est de l’intérieur des hommes, de leur cœur, que viennent les raisonnements mauvais : les actes sexuels immoraux, les vols, les meurtres, 22  les adultères, l’avidité, les actes de méchanceté, la tromperie, la conduite indigne et effrontée, l’envie, les injures, l’orgueil, les comportements insensés. 23  Toutes ces choses mauvaises viennent de l’intérieur et rendent un homme impur. »
+</div></details>
+        <details class="bible-entry jn"><summary>Jean 7:1</summary><div class="bible-content">1 Après cela, Jésus continua à parcourir la Galilée ; il ne voulait pas, en effet, parcourir la Judée, parce que les Juifs cherchaient à le tuer.</div></details>
+    </div>
+
+<script>
+alert("Le script est bien chargé !");
+function filtrerEtSurligner() {
+    // 1. On récupère les éléments
+    var input = document.getElementById("searchInput");
+    var filter = input.value.toLowerCase();
+    var cards = document.getElementsByClassName("card");
+
+    // 2. On boucle à l'ancienne (plus robuste sur mobile)
+    for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        
+        // On nettoie les anciens jaunes
+        card.innerHTML = card.innerHTML.split('<mark>').join('').split('</mark>').join('');
+
+        var texte = card.innerText.toLowerCase();
+
+        if (filter.length > 1) {
+            if (texte.indexOf(filter) > -1) {
+                card.style.display = "block";
+                
+                // Ouvrir les versets
+                var details = card.getElementsByTagName("details");
+                for (var j = 0; j < details.length; j++) {
+                    if (details[j].innerText.toLowerCase().indexOf(filter) > -1) {
+                        details[j].open = true;
+                    }
+                }
+
+                // Surligner
+                var regex = new RegExp("(" + filter + ")", "gi");
+                card.innerHTML = card.innerHTML.replace(regex, "<mark>$1</mark>");
+            } else {
+                card.style.display = "none";
+            }
+        } else {
+            card.style.display = "block";
+            var allDetails = card.getElementsByTagName("details");
+            for (var k = 0; k < allDetails.length; k++) {
+                allDetails[k].open = false;
+            }
+        }
+    }
+}
+</script>
+
+</body>
+</html>
